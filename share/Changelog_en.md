@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased (clubapp8 fork)
+## 1.8.8 (clubapp8 fork)
 
 * Capture hotkey default is Alt+A
 * Translator window is started in background (taskbar or tray only), shortcuts work right after start
