@@ -24,7 +24,7 @@ namespace
 const auto updatesUrl = "http://localhost:8081/updates.json";
 #else
 const auto updatesUrl =
-    "https://raw.githubusercontent.com/OneMoreGres/ScreenTranslator/master/"
+    "https://raw.githubusercontent.com/clubapp8/ScreenTranslator/master/"
     "updates.json";
 #endif
 const auto resultHideWaitUs = 300'000;
@@ -365,7 +365,7 @@ void Manager::showLast()
 void Manager::showTranslator()
 {
   SOFT_ASSERT(translator_, return );
-  translator_->show();
+  translator_->showWindow();
 }
 
 void Manager::copyLastToClipboard()

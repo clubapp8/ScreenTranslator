@@ -69,7 +69,9 @@ void RunAtSystemStart::setEnabled(bool isOn)
   if (isOn) {
     settings.setValue(
         QCoreApplication::applicationName(),
-        QDir::toNativeSeparators(QCoreApplication::applicationFilePath()));
+        QLatin1Char('"') +
+            QDir::toNativeSeparators(QCoreApplication::applicationFilePath()) +
+            QLatin1Char('"'));
   } else {
     settings.remove(QCoreApplication::applicationName());
   }

@@ -30,13 +30,14 @@ public:
   bool isPortable() const;
   void setPortable(bool isPortable);
 
-  QString captureHotkey{"Ctrl+Alt+Z"};
+  QString captureHotkey{"Alt+A"};
   QString repeatCaptureHotkey{"Ctrl+Alt+S"};
-  QString showLastHotkey{"Ctrl+Alt+X"};
+  QString showLastHotkey{"Alt+X"};
   QString clipboardHotkey{"Ctrl+Alt+C"};
   QString captureLockedHotkey{"Ctrl+Alt+Q"};
 
   bool showMessageOnStart{true};
+  bool translatorInTaskbar{true};  // false: tray only, no taskbar button
   bool runAtSystemStart{false};
 
   ProxyType proxyType{ProxyType::System};

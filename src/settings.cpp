@@ -32,6 +32,9 @@ const QString qs_proxySavePassword = "proxySavePassword";
 const QString qs_autoUpdateType = "autoUpdateType";
 const QString qs_lastUpdateCheck = "lastUpdateCheck";
 const QString qs_showMessageOnStart = "showMessageOnStart";
+const QString qs_translatorInTaskbar = "translatorInTaskbar";
+const QString qs_hotkeysVersion = "hotkeysVersion";
+const int currentHotkeysVersion = 3;  // 2: capture Alt+A, 3: show result Alt+X
 
 const QString qs_recogntionGroup = "Recognition";
 const QString qs_ocrLanguage = "language";
@@ -155,6 +158,8 @@ void Settings::save() const
   settings.setValue(qs_captureLockedHotkey, captureLockedHotkey);
 
   settings.setValue(qs_showMessageOnStart, showMessageOnStart);
+  settings.setValue(qs_translatorInTaskbar, translatorInTaskbar);
+  settings.setValue(qs_hotkeysVersion, currentHotkeysVersion);
 
   settings.setValue(qs_resultShowType, int(resultShowType));
 
@@ -237,8 +242,17 @@ void Settings::load()
   captureLockedHotkey =
       settings.value(qs_captureLockedHotkey, captureLockedHotkey).toString();
 
+  // old default was Ctrl+Alt+Z, move it to the new default once
+  const auto hotkeysVersion = settings.value(qs_hotkeysVersion, 1).toInt();
+  if (hotkeysVersion < 2 && captureHotkey == QLatin1String("Ctrl+Alt+Z"))
+    captureHotkey = QStringLiteral("Alt+A");
+  if (hotkeysVersion < 3 && showLastHotkey == QLatin1String("Ctrl+Alt+X"))
+    showLastHotkey = QStringLiteral("Alt+X");
+
   showMessageOnStart =
       settings.value(qs_showMessageOnStart, showMessageOnStart).toBool();
+  translatorInTaskbar =
+      settings.value(qs_translatorInTaskbar, translatorInTaskbar).toBool();
 
   resultShowType = ResultMode(
       std::clamp(settings.value(qs_resultShowType, int(resultShowType)).toInt(),

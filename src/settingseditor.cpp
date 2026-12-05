@@ -175,7 +175,7 @@ SettingsEditor::SettingsEditor(Manager &manager, update::Updater &updater)
   // about
   {
     const auto mail = "translator@gres.biz";
-    const QString baseUrl = "https://github.com/OneMoreGres/ScreenTranslator";
+    const QString baseUrl = "https://github.com/clubapp8/ScreenTranslator";
     const auto issues = baseUrl + "/issues";
     QLocale locale;
     const auto changelog =
@@ -197,6 +197,8 @@ SettingsEditor::SettingsEditor(Manager &manager, update::Updater &updater)
         QObject::tr(R"(<p>License: <a href="%3">MIT</a></p>)").arg(license),
         QObject::tr(R"(<p>Author: Gres (<a href="mailto:%1">%1</a>)</p>)")
             .arg(mail),
+        QObject::tr(R"(<p>Modified version: <a href="%1">%1</a></p>)")
+            .arg(baseUrl),
         QObject::tr(R"(<p>Issues: <a href="%1">%1</a></p>)").arg(issues),
     };
 
@@ -249,6 +251,7 @@ Settings SettingsEditor::settings() const
       ui->captureLockedEdit->keySequence().toString();
 
   settings.showMessageOnStart = ui->showOnStart->isChecked();
+  settings.translatorInTaskbar = ui->translatorInTaskbar->isChecked();
   settings.writeTrace = ui->writeTrace->isChecked();
 
   settings.proxyType = ProxyType(ui->proxyTypeCombo->currentIndex());
@@ -304,6 +307,7 @@ void SettingsEditor::setSettings(const Settings &settings)
   ui->captureLockedEdit->setKeySequence(settings.captureLockedHotkey);
 
   ui->showOnStart->setChecked(settings.showMessageOnStart);
+  ui->translatorInTaskbar->setChecked(settings.translatorInTaskbar);
   ui->writeTrace->setChecked(settings.writeTrace);
 
   ui->proxyTypeCombo->setCurrentIndex(int(settings.proxyType));

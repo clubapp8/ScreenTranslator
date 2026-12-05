@@ -10,6 +10,7 @@
 #include <QBoxLayout>
 #include <QCloseEvent>
 #include <QDir>
+#include <QGuiApplication>
 #include <QLabel>
 #include <QLineEdit>
 #include <QSplitter>
@@ -113,8 +114,96 @@ void Translator::translate(const TaskPtr &task)
   processQueue();
 }
 
+void Translator::setWindowFlagIf(Qt::WindowType flag, bool on)
+{
+  const auto flags = on ? (windowFlags() | flag) : (windowFlags() & ~flag);
+  if (flags != windowFlags())
+    setWindowFlags(flags);  // note: hides the widget
+}
+
+// The web pages only work reliably when the widget was really shown at least
+// once. So instead of hiding it, the window is always "shown":
+// - minimized (taskbar button) after start, "_" button;
+// - fully transparent, click-through, no taskbar button after "X" (closed).
+void Translator::applyWindowMode()
+{
+  const auto wasFlags = windowFlags();
+  setWindowFlagIf(Qt::Tool, !settings_.translatorInTaskbar || isInvisible_);
+  const auto flagsChanged = wasFlags != windowFlags();
+
+  if (isBackground_ && isInvisible_)
+    hideAway();
+  else if (isBackground_)
+    moveToBackground();
+  else if (flagsChanged)
+    show();
+}
+
+void Translator::hideAway()
+{
+  isBackground_ = true;
+  isInvisible_ = true;
+  setAttribute(Qt::WA_ShowWithoutActivating, true);
+  setWindowFlagIf(Qt::Tool, true);
+  setWindowFlagIf(Qt::WindowTransparentForInput, true);
+  setWindowOpacity(0.0);
+  setWindowState(windowState() & ~Qt::WindowMinimized);
+  show();
+}
+
+void Translator::moveToBackground()
+{
+  if (!settings_.translatorInTaskbar) {
+    hideAway();
+    return;
+  }
+
+  isBackground_ = true;
+  isInvisible_ = false;
+  setAttribute(Qt::WA_ShowWithoutActivating, true);
+  setWindowFlagIf(Qt::Tool, false);
+  setWindowFlagIf(Qt::WindowTransparentForInput, false);
+  setWindowOpacity(1.0);
+  showMinimized();
+}
+
+void Translator::showWindow()
+{
+  isBackground_ = false;
+  isInvisible_ = false;
+  setAttribute(Qt::WA_ShowWithoutActivating, false);
+  setWindowFlagIf(Qt::Tool, !settings_.translatorInTaskbar);
+  setWindowFlagIf(Qt::WindowTransparentForInput, false);
+  setWindowOpacity(1.0);
+  setWindowState((windowState() & ~Qt::WindowMinimized) | Qt::WindowActive);
+  show();
+  raise();
+  activateWindow();
+}
+
+void Translator::closeEvent(QCloseEvent *event)
+{
+  if (QGuiApplication::isSavingSession()) {  // system shutdown
+    event->accept();
+    return;
+  }
+  event->ignore();
+  hideAway();  // looks closed, but keeps the web pages working
+}
+
+void Translator::changeEvent(QEvent *event)
+{
+  QWidget::changeEvent(event);
+  if (event->type() == QEvent::WindowStateChange &&
+      settings_.translatorInTaskbar) {
+    isBackground_ = isMinimized();  // restored from taskbar by the user
+  }
+}
+
 void Translator::updateSettings()
 {
+  applyWindowMode();
+
   view_->setPage(nullptr);
   pages_.clear();
   queue_.clear();
