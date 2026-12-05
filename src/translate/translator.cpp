@@ -116,7 +116,8 @@ void Translator::translate(const TaskPtr &task)
 
 void Translator::setWindowFlagIf(Qt::WindowType flag, bool on)
 {
-  const auto flags = on ? (windowFlags() | flag) : (windowFlags() & ~flag);
+  Qt::WindowFlags flags = windowFlags();
+  flags.setFlag(flag, on);
   if (flags != windowFlags())
     setWindowFlags(flags);  // note: hides the widget
 }
@@ -127,7 +128,7 @@ void Translator::setWindowFlagIf(Qt::WindowType flag, bool on)
 // - fully transparent, click-through, no taskbar button after "X" (closed).
 void Translator::applyWindowMode()
 {
-  const auto wasFlags = windowFlags();
+  const Qt::WindowFlags wasFlags = windowFlags();
   setWindowFlagIf(Qt::Tool, !settings_.translatorInTaskbar || isInvisible_);
   const auto flagsChanged = wasFlags != windowFlags();
 
@@ -147,7 +148,9 @@ void Translator::hideAway()
   setWindowFlagIf(Qt::Tool, true);
   setWindowFlagIf(Qt::WindowTransparentForInput, true);
   setWindowOpacity(0.0);
-  setWindowState(windowState() & ~Qt::WindowMinimized);
+  Qt::WindowStates state = windowState();
+  state.setFlag(Qt::WindowMinimized, false);
+  setWindowState(state);
   show();
 }
 
@@ -175,7 +178,10 @@ void Translator::showWindow()
   setWindowFlagIf(Qt::Tool, !settings_.translatorInTaskbar);
   setWindowFlagIf(Qt::WindowTransparentForInput, false);
   setWindowOpacity(1.0);
-  setWindowState((windowState() & ~Qt::WindowMinimized) | Qt::WindowActive);
+  Qt::WindowStates state = windowState();
+  state.setFlag(Qt::WindowMinimized, false);
+  state.setFlag(Qt::WindowActive, true);
+  setWindowState(state);
   show();
   raise();
   activateWindow();
@@ -183,7 +189,7 @@ void Translator::showWindow()
 
 void Translator::closeEvent(QCloseEvent *event)
 {
-  if (QGuiApplication::isSavingSession()) {  // system shutdown
+  if (qGuiApp->isSavingSession()) {  // system shutdown
     event->accept();
     return;
   }
