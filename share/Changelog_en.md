@@ -1,5 +1,13 @@
 # Changes
 
+## Unreleased (clubapp8 fork)
+
+* Capture hotkey default is Alt+A
+* Translator window is started in background (taskbar or tray only), shortcuts work right after start
+* New option: show translator window in taskbar
+* Windows installer (setup) and portable builds
+* Autostart registry path is quoted
+
 ## 3.3.0
 
 * Use single tesseract library (not optimized and compatible versions)

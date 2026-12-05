@@ -6,9 +6,13 @@ import shutil
 from glob import glob
 
 tag = os.environ.get('TAG', '')
-artifact_name = '{}-{}{}-{}.zip'.format(app_name, app_version, tag, os_name)
+artifact_name = '{}-{}{}-portable-{}.zip'.format(app_name, app_version, tag, os_name)
+setup_name = '{}-Setup-{}{}-{}'.format(app_name, app_version, tag, os_name)  # no extension
 if len(sys.argv) > 1 and sys.argv[1] == 'artifact_name':  # subcommand
     c.print(artifact_name)
+    exit(0)
+if len(sys.argv) > 1 and sys.argv[1] == 'setup_name':  # subcommand
+    c.print(setup_name + '.exe')
     exit(0)
 artifact_path = os.path.abspath(artifact_name)
 
@@ -50,6 +54,21 @@ for f in glob(ssl_dir + '/bin/*.dll'):
     shutil.copy(f, install_dir)
 
 open(os.path.join(install_dir, 'qt.conf'), 'a').close() # fix for non-latin paths
+
+# --- installer (setup .exe). Must be made before settings.ini is added below:
+# installed app keeps its data in AppData, only the portable build uses settings.ini
+iscc = shutil.which('iscc') or next((p for p in [
+    os.path.expandvars(r'%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe'),
+    os.path.expandvars(r'%ProgramFiles%\Inno Setup 6\ISCC.exe')] if os.path.exists(p)), None)
+if iscc:
+    iss = os.path.abspath(os.path.join(pwd, 'share', 'installer', 'ScreenTranslator.iss'))
+    c.run('"{}" /Qp "/DAppVersion={}" "/DSourceDir={}" "/DOutputDir={}" "/DOutputName={}" "/DIs64={}" "{}"'.format(
+        iscc, app_version, install_dir, pwd, setup_name, '1' if bitness == '64' else '0', iss))
+else:
+    c.print('>> WARNING: Inno Setup (ISCC.exe) not found, installer is not created')
+
+# --- portable: settings.ini next to the exe switches the app to portable mode
+open(os.path.join(install_dir, 'settings.ini'), 'a').close()
 
 c.archive(c.get_folder_files(os.path.relpath(install_dir)), artifact_path)
 

@@ -1,5 +1,15 @@
 # Screen Translator
 
+Fork: <https://github.com/clubapp8/ScreenTranslator> (based on [OneMoreGres/ScreenTranslator](https://github.com/OneMoreGres/ScreenTranslator)).
+
+Changes in this fork:
+
+* default capture hotkey is `Alt+A` (can be changed in Settings);
+* the translator window starts in the background (minimized to taskbar), so the hotkey works right after start;
+* Settings: "Show translator window in taskbar" (off = tray only, open it via tray menu "Show translator");
+* Settings: "Run at system start";
+* Windows setup installer and portable zip builds.
+
 **The project is almost abandoned. I don't have time for it and I can only fix minor issues**
 
 ## Introduction
@@ -10,7 +20,10 @@ Translation is currently done via online services.
 
 ## Installation
 
-**Windows**: download archive from [github releases](https://github.com/OneMoreGres/ScreenTranslator/releases) page, extract it and run `.exe` file.
+**Windows**: download from [github releases](https://github.com/clubapp8/ScreenTranslator/releases) page:
+
+* `ScreenTranslator-Setup-*.exe` - installer (Start menu / desktop shortcut, optional "Run at Windows start");
+* `ScreenTranslator-*-portable-*.zip` - portable version: extract anywhere and run `screen-translator.exe` (all data is stored in the same folder).
 
 If the app fails to start complaining about missing dlls or there are any update errors related to SSL/TLS then install or repair `vs_redist*.exe` from the release archive.
 

@@ -22,6 +22,14 @@ if len(sys.argv) > 1 and sys.argv[1] == 'artifact_name':
     exit(0)
 
 
+if len(sys.argv) > 1 and sys.argv[1] == 'setup_name':
+    setup_name = ''
+    if platform.system() == "Windows":
+        setup_name = r_out('windeploy.py', ['setup_name'])
+    print(setup_name)
+    exit(0)
+
+
 def r(script):
     return subprocess.run([sys.executable, os.path.join(here, script)], check=True)
 
