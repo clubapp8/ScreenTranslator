@@ -1,5 +1,7 @@
 # Screen Translator
 
+**English** | [فارسی](README.fa.md)
+
 Fork: <https://github.com/clubapp8/ScreenTranslator> (based on [OneMoreGres/ScreenTranslator](https://github.com/OneMoreGres/ScreenTranslator)).
 
 Changes in this fork:
@@ -27,7 +29,7 @@ Translation is currently done via online services.
 
 If the app fails to start complaining about missing dlls or there are any update errors related to SSL/TLS then install or repair `vs_redist*.exe` from the release archive.
 
-**Linux**: download `.AppImage` file from [github releases](https://github.com/OneMoreGres/ScreenTranslator/releases), make executable (`chmod +x <file>`) and run it.
+**Linux**: download `.AppImage` file from [github releases](https://github.com/clubapp8/ScreenTranslator/releases), make executable (`chmod +x <file>`) and run it.
 
 **OS X**: currently not supported.
 
@@ -68,7 +70,7 @@ file and place it into the `translations` folder next to `screen-translator.exe`
 ## Usage
 
 1. Run program (note that it doesn't have main window).
-2. Press capture hotkey.
+2. Press capture hotkey (default `Alt+A`; `Alt+X` shows the last result again).
 3. Select region on screen. Customize it if needed.
 4. Get translation of recognized text.
 5. Check for updates if something is not working.
@@ -96,8 +98,32 @@ Answers to some frequently asked questions can be found in issues or
 
 ## Build from source
 
-Look at the scripts (python3) in the `share/ci` folder.
-Normally, you should only edit the `config.py` file.
+The app is written in C++17 with Qt 5.15.2 (Widgets + WebEngine) and uses Tesseract, Leptonica and Hunspell.
+All build steps are python3 scripts in the `share/ci` folder; normally you only need to edit `share/ci/config.py`.
+
+### Build with GitHub Actions (recommended)
+
+The workflows in `.github/workflows` do everything automatically (win64, win32, linux):
+
+* `build.yml` - runs on every push, build results are available as workflow artifacts;
+* `release.yml` - runs when a tag like `v1.8.8` is pushed (or manually from the Actions tab) and publishes the files to GitHub Releases.
+
+Outputs:
+
+| File | Description |
+| --- | --- |
+| `ScreenTranslator-Setup-<version>-win64.exe` / `-win32.exe` | Windows installer (Inno Setup, script: `share/installer/ScreenTranslator.iss`) |
+| `ScreenTranslator-<version>-portable-win64.zip` / `-win32.zip` | Windows portable build (contains an empty `settings.ini`, all data stays in the app folder) |
+| `*.AppImage` | Linux build |
+
+The app version is set in `screen-translator.pro` (`VER=...`).
+
+### Build locally
+
+1. Install python3, a C++17 compiler (MSVC 2019+ on Windows, g++ on Linux) and [Inno Setup 6](https://jrsoftware.org/isinfo.php) (Windows installer only).
+2. Run the scripts from the repository root, in this order (`release.py` runs all of them):
+   `get_qt.py`, `get_qt_ssl.py`, `get_leptonica.py`, `get_tesseract.py`, `get_hunspell.py`, `build.py`, then `windeploy.py` (Windows) or `appimage.py` (Linux).
+3. Set the `OS` environment variable to `win64`, `win32` or `linux` first.
 
 Build dependencies at first, then build the app.
 
