@@ -60,17 +60,31 @@ jobs:
           path: deps
           key: ${{ env.OS }}-${{ hashFiles('./share/ci/*.py') }}
 
+      - name: Install Inno Setup (Windows)
+        if: runner.os == 'Windows'
+        run: choco install innosetup --no-progress -y
+
       - name: Build
         shell: bash
         run: |
           python ./share/ci/release.py
           echo "artifact=`python ./share/ci/release.py artifact_name`" >> $GITHUB_ENV
+          echo "artifact_setup=`python ./share/ci/release.py setup_name`" >> $GITHUB_ENV
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.artifact }}
           path: ./${{ env.artifact }}
+          if-no-files-found: error
+
+
+      - name: Upload setup installer (Windows)
+        if: env.artifact_setup != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.artifact_setup }}
+          path: ./${{ env.artifact_setup }}
           if-no-files-found: error
 
   publish:
